@@ -838,3 +838,151 @@ body {
     background: #101813;
     color: #F5F7F5;
 }
+
+/* =====================================
+   EVERGLADE - INVOICE DASHBOARD POLISH
+===================================== */
+
+.saved-invoices {
+    background: #080D0A;
+    border: 1px solid #26342B;
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 45px;
+}
+
+.saved-invoices .items-heading {
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.saved-invoices h2 {
+    font-size: 23px;
+    margin-top: 4px;
+}
+
+#saved-invoices-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+#saved-invoices-list > p {
+    grid-column: 1 / -1;
+    color: #929C95;
+    font-size: 13px;
+    padding: 18px 0;
+}
+
+.saved-invoice-card {
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    flex-wrap: wrap;
+}
+
+.saved-invoice-card > div:first-child {
+    min-width: 0;
+    flex: 1;
+}
+
+.saved-invoice-card h3 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.saved-invoice-card p {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.saved-invoice-card button {
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.saved-invoice-card .status-select {
+    max-width: 100%;
+}
+
+.invoice-actions {
+    align-items: center;
+}
+
+@media (max-width: 850px) {
+    #saved-invoices-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .saved-invoices {
+        padding: 19px;
+        margin-bottom: 35px;
+    }
+
+    .saved-invoices .items-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .invoice-actions {
+        width: 100%;
+    }
+
+    .invoice-actions button {
+        flex: 1;
+    }
+
+    .saved-invoice-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .saved-invoice-card button,
+    .saved-invoice-card select {
+        max-width: 100%;
+    }
+}
+
+/* MOBILE INVOICE CARD OVERFLOW FIX */
+
+@media (max-width: 600px) {
+
+    .saved-invoice-card {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .saved-invoice-card > div {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .saved-invoice-card button,
+    .saved-invoice-card select,
+    .saved-invoice-card .status-select {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 0;
+    }
+
+    .saved-invoice-card .status-select {
+        padding: 10px;
+    }
+
+    .saved-invoice-card button {
+        white-space: normal;
+    }
+
+    #saved-invoices-list {
+        min-width: 0;
+        width: 100%;
+    }
+}
