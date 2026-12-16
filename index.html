@@ -29,7 +29,47 @@
             <p class="eyebrow">INVOICE MANAGEMENT</p>
             <h2>Saved Invoices</h2>
         </div>
+<div class="dashboard-stats">
 
+    <div class="stat-card">
+        <p>Total Invoices</p>
+        <h3 id="stat-total-invoices">0</h3>
+    </div>
+
+    <div class="stat-card">
+        <p>Paid Revenue</p>
+        <h3 id="stat-paid-revenue">$0.00</h3>
+    </div>
+
+    <div class="stat-card">
+        <p>Pending Revenue</p>
+        <h3 id="stat-outstanding">$0.00</h3>
+    </div>
+
+    <div class="stat-card">
+        <p>Overdue</p>
+        <h3 id="stat-overdue">$0.00</h3>
+    </div>
+
+</div>
+<!-- MONTHLY REVENUE OVERVIEW -->
+
+<div class="revenue-overview">
+
+    <div class="revenue-heading">
+        <div>
+            <p class="section-label">FINANCIAL PERFORMANCE</p>
+            <h2>Monthly Revenue</h2>
+        </div>
+
+        <span>Last 6 Months</span>
+    </div>
+
+    <div id="revenue-chart" class="revenue-chart">
+        <p>Revenue data will appear here.</p>
+    </div>
+
+</div>
         <div class="invoice-actions">
     <button type="button" class="secondary-button" id="new-invoice">
         + New Invoice
@@ -41,9 +81,27 @@
 </div>
     </div>
 
-    <div id="saved-invoices-list">
-        <p>No saved invoices yet.</p>
-    </div>
+
+<div class="invoice-filters">
+    <input
+        type="search"
+        id="invoice-search"
+        placeholder="Search by client or invoice number..."
+        aria-label="Search saved invoices"
+    >
+
+    <select id="invoice-status-filter" aria-label="Filter invoices by status">
+        <option value="All">All Invoices</option>
+        <option value="Pending">Pending</option>
+        <option value="Paid">Paid</option>
+        <option value="Overdue">Overdue</option>
+    </select>
+</div>
+
+<div id="saved-invoices-list">
+    <p>No saved invoices yet.</p>
+</div>
+
 </section>
         <section class="page-heading">
             <div>
