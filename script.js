@@ -18,8 +18,8 @@ const invoiceNotes = document.getElementById("invoice-notes");
 
 const itemsEditor = document.getElementById("items-editor");
 const previewItems = document.getElementById("preview-items");
-
 const addItemButton = document.getElementById("add-item");
+
 // ==========================================
 // INVOICE STORAGE
 // ==========================================
@@ -29,20 +29,24 @@ const savedInvoicesList = document.getElementById("saved-invoices-list");
 const newInvoiceButton = document.getElementById("new-invoice");
 const invoiceSearch = document.getElementById("invoice-search");
 const invoiceStatusFilter = document.getElementById("invoice-status-filter");
+
 const confirmationPopup = document.getElementById("confirmation-popup");
 const successPopup = document.getElementById("success-popup");
 const popupMessage = document.getElementById("popup-message");
+
 const cancelDeleteButton = document.getElementById("cancel-delete");
 const confirmDeleteButton = document.getElementById("confirm-delete");
 
+const printButton = document.getElementById("print-button");
+const printButtonBottom = document.getElementById("print-button-bottom");
+
 let invoicePendingDeletion = null;
+
 let savedInvoices = JSON.parse(
     localStorage.getItem("ews-invoices") || "[]"
 );
 
 let editingInvoiceId = null;
-const printButton = document.getElementById("print-button");
-const printButtonBottom = document.getElementById("print-button-bottom");
 
 // ==========================================
 // DEFAULT INVOICE DATES
@@ -70,6 +74,20 @@ function formatMoney(amount) {
         currency: "USD"
     }).format(amount);
 }
+
+// ==========================================
+// INVOICE TOTAL
+// ==========================================
+
+function calculateInvoiceTotal(invoice) {
+    return (invoice.items || []).reduce((total, item) => {
+        const quantity = Math.max(0, Number(item.quantity) || 0);
+        const price = Math.max(0, Number(item.price) || 0);
+
+        return total + (quantity * price);
+    }, 0);
+}
+
 // ==========================================
 // DASHBOARD SUMMARY
 // ==========================================
@@ -84,15 +102,7 @@ function updateDashboardStats() {
 
     savedInvoices.forEach(invoice => {
 
-        const invoiceTotal = (invoice.items || []).reduce(
-            (total, item) => {
-                const quantity = Math.max(0, Number(item.quantity) || 0);
-                const price = Math.max(0, Number(item.price) || 0);
-
-                return total + (quantity * price);
-            },
-            0
-        );
+        const invoiceTotal = calculateInvoiceTotal(invoice);
 
         if (invoice.status === "Paid") {
             paidRevenue += invoiceTotal;
@@ -116,6 +126,7 @@ function updateDashboardStats() {
     document.getElementById("stat-overdue").textContent =
         formatMoney(overdue);
 }
+
 // ==========================================
 // MONTHLY REVENUE CHART
 // ==========================================
@@ -127,8 +138,8 @@ function updateRevenueChart() {
     const today = new Date();
     const months = [];
 
-    // Get the last 6 months
     for (let i = 5; i >= 0; i--) {
+
         const date = new Date(
             today.getFullYear(),
             today.getMonth() - i,
@@ -142,9 +153,9 @@ function updateRevenueChart() {
             }),
             total: 0
         });
+
     }
 
-    // Calculate paid revenue for each month
     savedInvoices.forEach(invoice => {
 
         if (invoice.status !== "Paid" || !invoice.paidDate) {
@@ -160,19 +171,10 @@ function updateRevenueChart() {
 
         if (!month) return;
 
-        const invoiceTotal = (invoice.items || []).reduce(
-            (total, item) => {
-                return total +
-                    (Math.max(0, Number(item.quantity) || 0) *
-                     Math.max(0, Number(item.price) || 0));
-            },
-            0
-        );
+        month.total += calculateInvoiceTotal(invoice);
 
-        month.total += invoiceTotal;
     });
 
-    // Find the highest monthly revenue
     const highestRevenue = Math.max(
         ...months.map(month => month.total),
         1
@@ -212,15 +214,18 @@ function updateRevenueChart() {
         column.appendChild(label);
 
         bars.appendChild(column);
+
     });
 
     chart.appendChild(bars);
 }
+
 // ==========================================
 // DATE FORMAT
 // ==========================================
 
 function formatDate(dateValue) {
+
     if (!dateValue) return "—";
 
     const [year, month, day] = dateValue.split("-");
@@ -235,7 +240,6 @@ function formatDate(dateValue) {
 function addInvoiceItem(description = "", quantity = 1, price = 0) {
 
     const item = document.createElement("div");
-
     item.className = "item-editor";
 
     const descriptionInput = document.createElement("input");
@@ -280,6 +284,7 @@ function addInvoiceItem(description = "", quantity = 1, price = 0) {
 
     updateInvoice();
 }
+
 // ==========================================
 // COLLECT INVOICE DATA
 // ==========================================
@@ -294,6 +299,10 @@ function collectInvoiceData() {
         price: item.querySelector(".item-price").value
     }));
 
+    const existingInvoice = savedInvoices.find(
+        saved => saved.id === editingInvoiceId
+    );
+
     return {
         id: editingInvoiceId || crypto.randomUUID(),
         number: invoiceNumber.value,
@@ -304,12 +313,13 @@ function collectInvoiceData() {
         clientBusiness: clientBusiness.value,
         projectName: projectName.value,
         paymentMethod: paymentMethod.value,
-status: savedInvoices.find(saved => saved.id === editingInvoiceId)?.status || "Pending",
-paidDate: savedInvoices.find(saved => saved.id === editingInvoiceId)?.paidDate || null,
-notes: invoiceNotes.value,
+        status: existingInvoice?.status || "Pending",
+        paidDate: existingInvoice?.paidDate || null,
+        notes: invoiceNotes.value,
         items: items
     };
 }
+
 // ==========================================
 // REMOVE INVOICE ITEM
 // ==========================================
@@ -330,8 +340,6 @@ itemsEditor.addEventListener("click", function(event) {
 // ==========================================
 
 function updateInvoice() {
-
-    // Invoice information
 
     document.getElementById("preview-number").textContent =
         invoiceNumber.value || "—";
@@ -359,8 +367,6 @@ function updateInvoice() {
 
     document.getElementById("preview-notes").textContent =
         invoiceNotes.value || "No additional notes.";
-
-    // Invoice items
 
     previewItems.innerHTML = "";
 
@@ -409,11 +415,8 @@ function updateInvoice() {
 
     });
 
-    // Update grand total
-
     document.getElementById("preview-total").textContent =
         formatMoney(grandTotal);
-
 }
 
 // ==========================================
@@ -421,9 +424,7 @@ function updateInvoice() {
 // ==========================================
 
 addItemButton.addEventListener("click", function() {
-
     addInvoiceItem("", 1, 0);
-
 });
 
 // ==========================================
@@ -456,28 +457,22 @@ itemsEditor.addEventListener("input", updateInvoice);
 // ==========================================
 
 function printInvoice() {
-
     window.print();
-
 }
 
 printButton.addEventListener("click", printInvoice);
-
 printButtonBottom.addEventListener("click", printInvoice);
 
-// Initial preview
-
-updateInvoice();
-
-console.log("Everglade Web Studio Invoice Generator loaded!");
-// =====================================
+// ==========================================
 // COPY INVOICE AS IMAGE
-// =====================================
+// ==========================================
 
 const copyImageButton = document.getElementById("copy-image-button");
 
 copyImageButton.addEventListener("click", async () => {
+
     try {
+
         copyImageButton.textContent = "Creating Image...";
 
         const invoice = document.getElementById("invoice-preview");
@@ -488,12 +483,15 @@ copyImageButton.addEventListener("click", async () => {
         });
 
         canvas.toBlob(async (blob) => {
+
             if (!blob) {
                 alert("Could not create invoice image.");
+                copyImageButton.textContent = "Copy Invoice Image";
                 return;
             }
 
             try {
+
                 await navigator.clipboard.write([
                     new ClipboardItem({
                         "image/png": blob
@@ -501,18 +499,27 @@ copyImageButton.addEventListener("click", async () => {
                 ]);
 
                 copyImageButton.textContent = "Copied!";
+
             } catch (error) {
+
                 alert("Your browser could not copy the image. Try using Print / Save PDF instead.");
                 copyImageButton.textContent = "Copy Invoice Image";
+
             }
+
         }, "image/png");
 
     } catch (error) {
+
         console.error(error);
+
         alert("Something went wrong creating the invoice image.");
         copyImageButton.textContent = "Copy Invoice Image";
+
     }
+
 });
+
 // ==========================================
 // AUTOMATIC INVOICE NUMBERS
 // ==========================================
@@ -521,7 +528,7 @@ function getNextInvoiceNumber() {
 
     const highestNumber = savedInvoices.reduce((highest, invoice) => {
 
-        const match = invoice.number.match(/^EWS-(\d+)$/);
+        const match = (invoice.number || "").match(/^EWS-(\d+)$/);
 
         if (!match) return highest;
 
@@ -531,6 +538,10 @@ function getNextInvoiceNumber() {
 
     return `EWS-${String(highestNumber + 1).padStart(4, "0")}`;
 }
+
+// ==========================================
+// NEW INVOICE
+// ==========================================
 
 function startNewInvoice() {
 
@@ -555,30 +566,61 @@ function startNewInvoice() {
 
     updateInvoice();
 }
+
 // ==========================================
-// SAVE INVOICE
+// AUTOMATIC OVERDUE DETECTION
 // ==========================================
 
-function renderSavedInvoices() {
+function updateAutomaticStatuses() {
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     savedInvoices.forEach(invoice => {
-        if (invoice.status === "Paid") return;
 
+        // Paid invoices must never become overdue.
+        if (invoice.status === "Paid") {
+            return;
+        }
+
+        // Automatically determine the status of unpaid invoices.
         if (invoice.dueDate) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
 
             const due = new Date(invoice.dueDate + "T00:00:00");
 
             invoice.status = due < today ? "Overdue" : "Pending";
+
         } else {
+
             invoice.status = "Pending";
+
         }
+
     });
 
-    localStorage.setItem("ews-invoices", JSON.stringify(savedInvoices));
+}
 
-updateDashboardStats();
-updateRevenueChart();
+// ==========================================
+// RENDER SAVED INVOICES
+// ==========================================
+
+function renderSavedInvoices() {
+
+    // Clear existing cards before creating new ones.
+    savedInvoicesList.innerHTML = "";
+
+    // Update automatic overdue statuses.
+    updateAutomaticStatuses();
+
+    // Save any automatic status changes.
+    localStorage.setItem(
+        "ews-invoices",
+        JSON.stringify(savedInvoices)
+    );
+
+    updateDashboardStats();
+    updateRevenueChart();
+
     if (savedInvoices.length === 0) {
         savedInvoicesList.textContent = "No saved invoices yet.";
         return;
@@ -588,6 +630,7 @@ updateRevenueChart();
     const selectedStatus = invoiceStatusFilter.value;
 
     const filteredInvoices = savedInvoices.filter(invoice => {
+
         const matchesSearch =
             (invoice.clientName || "").toLowerCase().includes(searchTerm) ||
             (invoice.number || "").toLowerCase().includes(searchTerm);
@@ -597,15 +640,19 @@ updateRevenueChart();
             (invoice.status || "Pending") === selectedStatus;
 
         return matchesSearch && matchesStatus;
+
     });
 
     if (filteredInvoices.length === 0) {
+
         savedInvoicesList.textContent =
             "No invoices match your search or filter.";
+
         return;
     }
 
     filteredInvoices.forEach(invoice => {
+
         const invoiceCard = document.createElement("div");
         invoiceCard.className = "saved-invoice-card";
 
@@ -613,18 +660,25 @@ updateRevenueChart();
         title.textContent = invoice.number || "Untitled Invoice";
 
         const details = document.createElement("p");
+
         details.textContent =
             `${invoice.clientName || "No client"} • ${invoice.projectName || "No project"}`;
 
         const status = document.createElement("span");
-        status.className = `invoice-status ${(invoice.status || "Pending").toLowerCase()}`;
+
+        status.className =
+            `invoice-status ${(invoice.status || "Pending").toLowerCase()}`;
+
         status.textContent = invoice.status || "Pending";
 
+        // STATUS DROPDOWN
         const statusSelect = document.createElement("select");
         statusSelect.className = "status-select";
 
-        ["Pending", "Paid"].forEach(option => {
+        ["Pending", "Paid", "Overdue"].forEach(option => {
+
             const optionElement = document.createElement("option");
+
             optionElement.value = option;
             optionElement.textContent = option;
 
@@ -633,41 +687,55 @@ updateRevenueChart();
             }
 
             statusSelect.appendChild(optionElement);
+
         });
 
-       statusSelect.addEventListener("change", function() {
-    invoice.status = statusSelect.value;
+        statusSelect.addEventListener("change", function() {
 
-    if (invoice.status === "Paid") {
-        invoice.paidDate = getToday();
-    } else {
-        invoice.paidDate = null;
-    }
+            // Update the existing invoice object.
+            invoice.status = statusSelect.value;
 
+            if (invoice.status === "Paid") {
+
+                invoice.paidDate = getToday();
+
+            } else {
+
+                invoice.paidDate = null;
+
+            }
+
+            // Save the updated existing invoice.
             localStorage.setItem(
                 "ews-invoices",
                 JSON.stringify(savedInvoices)
             );
 
+            // Refresh the list without creating another invoice.
             renderSavedInvoices();
+
         });
 
+        // OPEN INVOICE BUTTON
         const editButton = document.createElement("button");
+
         editButton.type = "button";
         editButton.textContent = "Open Invoice";
         editButton.className = "secondary-button";
 
+        editButton.addEventListener("click", function() {
+            loadInvoice(invoice.id);
+        });
+
+        // DELETE INVOICE BUTTON
         const deleteButton = document.createElement("button");
+
         deleteButton.type = "button";
         deleteButton.textContent = "Delete Invoice";
         deleteButton.className = "delete-button";
 
         deleteButton.addEventListener("click", function() {
             showDeletePopup(invoice);
-        });
-
-        editButton.addEventListener("click", function() {
-            loadInvoice(invoice.id);
         });
 
         invoiceCard.appendChild(title);
@@ -678,10 +746,19 @@ updateRevenueChart();
         invoiceCard.appendChild(deleteButton);
 
         savedInvoicesList.appendChild(invoiceCard);
+
     });
+
 }
+
+// ==========================================
+// SEARCH AND FILTER
+// ==========================================
+
 invoiceSearch.addEventListener("input", renderSavedInvoices);
+
 invoiceStatusFilter.addEventListener("change", renderSavedInvoices);
+
 // ==========================================
 // LOAD SAVED INVOICE
 // ==========================================
@@ -698,24 +775,26 @@ function loadInvoice(id) {
 
     invoiceNumber.value = invoice.number;
     invoiceDate.value = invoice.date;
-    dueDate.value = invoice.dueDate;
+    dueDate.value = invoice.dueDate || "";
 
-    clientName.value = invoice.clientName;
-    clientEmail.value = invoice.clientEmail;
-    clientBusiness.value = invoice.clientBusiness;
+    clientName.value = invoice.clientName || "";
+    clientEmail.value = invoice.clientEmail || "";
+    clientBusiness.value = invoice.clientBusiness || "";
 
-    projectName.value = invoice.projectName;
-    paymentMethod.value = invoice.paymentMethod;
-    invoiceNotes.value = invoice.notes;
+    projectName.value = invoice.projectName || "";
+    paymentMethod.value = invoice.paymentMethod || "Check";
+    invoiceNotes.value = invoice.notes || "";
 
     itemsEditor.innerHTML = "";
 
-    invoice.items.forEach(item => {
+    (invoice.items || []).forEach(item => {
+
         addInvoiceItem(
             item.description,
             item.quantity,
             item.price
         );
+
     });
 
     updateInvoice();
@@ -726,6 +805,11 @@ function loadInvoice(id) {
     });
 
 }
+
+// ==========================================
+// SAVE INVOICE
+// ==========================================
+
 function saveCurrentInvoice() {
 
     const invoice = collectInvoiceData();
@@ -735,9 +819,15 @@ function saveCurrentInvoice() {
     );
 
     if (existingIndex !== -1) {
+
+        // Replace the existing invoice instead of adding another.
         savedInvoices[existingIndex] = invoice;
+
     } else {
+
+        // Only add a new invoice when it does not already exist.
         savedInvoices.push(invoice);
+
     }
 
     localStorage.setItem(
@@ -755,31 +845,43 @@ function saveCurrentInvoice() {
 
 saveInvoiceButton.addEventListener("click", saveCurrentInvoice);
 
-// Display previously saved invoices
+// ==========================================
+// INITIALIZE SAVED INVOICES
+// ==========================================
+
 renderSavedInvoices();
 
 newInvoiceButton.addEventListener("click", startNewInvoice);
 
 startNewInvoice();
-// CUSTOM DELETE CONFIRMATION POPUP
+
+// ==========================================
+// DELETE CONFIRMATION POPUP
+// ==========================================
 
 function showDeletePopup(invoice) {
+
     invoicePendingDeletion = invoice;
 
     popupMessage.textContent =
         `Are you sure you want to delete invoice ${invoice.number}?`;
 
     confirmationPopup.classList.add("active");
+
 }
 
 function closeDeletePopup() {
+
     confirmationPopup.classList.remove("active");
+
     invoicePendingDeletion = null;
+
 }
 
 cancelDeleteButton.addEventListener("click", closeDeletePopup);
 
 confirmDeleteButton.addEventListener("click", function() {
+
     if (!invoicePendingDeletion) return;
 
     const invoiceId = invoicePendingDeletion.id;
@@ -788,19 +890,39 @@ confirmDeleteButton.addEventListener("click", function() {
         invoice => invoice.id !== invoiceId
     );
 
-    localStorage.setItem("ews-invoices", JSON.stringify(savedInvoices));
+    localStorage.setItem(
+        "ews-invoices",
+        JSON.stringify(savedInvoices)
+    );
 
     if (editingInvoiceId === invoiceId) {
         startNewInvoice();
     }
 
     closeDeletePopup();
+
     renderSavedInvoices();
+
 });
+
+// ==========================================
+// SUCCESS POPUP
+// ==========================================
+
 function showSuccessPopup() {
+
     successPopup.classList.add("active");
 
     setTimeout(() => {
         successPopup.classList.remove("active");
     }, 3000);
+
 }
+
+// ==========================================
+// INITIAL PREVIEW
+// ==========================================
+
+updateInvoice();
+
+console.log("Everglade Web Studio Invoice Generator loaded!");
