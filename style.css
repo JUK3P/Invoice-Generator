@@ -272,10 +272,7 @@ body::before {
 }
 
 .saved-invoices .items-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    display: block;
     margin-bottom: 0;
 }
 
@@ -500,6 +497,18 @@ body::before {
 
 #saved-invoices-list > p {
     grid-column: 1 / -1;
+    color: var(--gray);
+    font-size: 13.5px;
+    line-height: 1.6;
+    text-align: center;
+    padding: 26px 22px;
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    background: rgba(5, 8, 6, 0.35);
+}
+
+#saved-invoices-list:not(:has(.saved-invoice-card)) {
+    display: block;
     color: var(--gray);
     font-size: 13.5px;
     line-height: 1.6;
