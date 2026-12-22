@@ -1483,7 +1483,30 @@ body::before {
 
 /* PRINT */
 
+/* PREFILL NOTE */
+
+.prefill-note {
+    margin: 0 0 18px;
+    padding: 10px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.08);
+    color: var(--green-light);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.prefill-note[hidden] {
+    display: none;
+}
+
 @media print {
+    .prefill-note {
+        display: none !important;
+    }
+
     @page {
         size: A4;
         margin: 12mm;

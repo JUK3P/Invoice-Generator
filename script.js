@@ -925,4 +925,62 @@ function showSuccessPopup() {
 
 updateInvoice();
 
+// ==========================================
+// PREFILL FROM PROJECT TRACKER
+// ==========================================
+
+function applyInvoicePrefill() {
+
+    const params = new URLSearchParams(window.location.search);
+    const client = (params.get("client") || "").trim();
+    const email = (params.get("email") || "").trim();
+    const project = (params.get("project") || "").trim();
+    const packageName = (params.get("package") || "").trim();
+
+    if (!client && !email && !project && !packageName) return;
+
+    const packagePrices = {
+        Starter: 99,
+        Professional: 199,
+        Premium: 349
+    };
+
+    editingInvoiceId = null;
+    invoiceNumber.value = getNextInvoiceNumber();
+    invoiceDate.value = getToday();
+    dueDate.value = "";
+
+    if (client) clientName.value = client;
+    if (email) clientEmail.value = email;
+    if (project) projectName.value = project;
+
+    itemsEditor.innerHTML = "";
+
+    if (packageName) {
+        const price = Object.prototype.hasOwnProperty.call(packagePrices, packageName)
+            ? packagePrices[packageName]
+            : 0;
+        addInvoiceItem(packageName + " website package", 1, price);
+    } else {
+        addInvoiceItem("Website Development Package", 1, 199);
+    }
+
+    const note = document.getElementById("prefill-note");
+    if (note) {
+        const bits = ["Prefilled from Project Tracker"];
+        if (project) bits.push(project);
+        if (client) bits.push(client);
+        note.textContent = bits.join(" · ");
+        note.hidden = false;
+    }
+
+    if (window.history && history.replaceState) {
+        history.replaceState(null, "", window.location.pathname);
+    }
+
+    updateInvoice();
+}
+
+applyInvoicePrefill();
+
 console.log("Everglade Web Studio Invoice Generator loaded!");
