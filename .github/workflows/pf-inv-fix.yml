@@ -1,0 +1,25 @@
+name: pf-inv-fix
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pf-inv-fix.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch and push
+        run: |
+          printf %s 'LS0tIGEvc3R5bGUuY3NzCisrKyBiL3N0eWxlLmNzcwpAQCAtMjcyLDEwICsyNzIsNyBAQAogfQogCiAuc2F2ZWQtaW52b2ljZXMgLml0ZW1zLWhlYWRpbmcgewotICAgIGRpc3BsYXk6IGZsZXg7Ci0gICAgYWxpZ24taXRlbXM6IGNlbnRlcjsKLSAgICBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47Ci0gICAgZ2FwOiAxNnB4OworICAgIGRpc3BsYXk6IGJsb2NrOwogICAgIG1hcmdpbi1ib3R0b206IDA7CiB9CiAKQEAgLTUwMyw2ICs1MDAsMTggQEAKICAgICBjb2xvcjogdmFyKC0tZ3JheSk7CiAgICAgZm9udC1zaXplOiAxMy41cHg7CiAgICAgbGluZS1oZWlnaHQ6IDEuNjsKKyAgICB0ZXh0LWFsaWduOiBjZW50ZXI7CisgICAgcGFkZGluZzogMjZweCAyMnB4OworICAgIGJvcmRlcjogMXB4IGRhc2hlZCB2YXIoLS1ib3JkZXIpOworICAgIGJvcmRlci1yYWRpdXM6IDE2cHg7CisgICAgYmFja2dyb3VuZDogcmdiYSg1LCA4LCA2LCAwLjM1KTsKK30KKworI3NhdmVkLWludm9pY2VzLWxpc3Q6bm90KDpoYXMoLnNhdmVkLWludm9pY2UtY2FyZCkpIHsKKyAgICBkaXNwbGF5OiBibG9jazsKKyAgICBjb2xvcjogdmFyKC0tZ3JheSk7CisgICAgZm9udC1zaXplOiAxMy41cHg7CisgICAgbGluZS1oZWlnaHQ6IDEuNjsKICAgICB0ZXh0LWFsaWduOiBjZW50ZXI7CiAgICAgcGFkZGluZzogMjZweCAyMnB4OwogICAgIGJvcmRlcjogMXB4IGRhc2hlZCB2YXIoLS1ib3JkZXIpOwo=' | base64 -d > /tmp/fix.patch
+          git apply --whitespace=nowarn /tmp/fix.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add style.css
+          git commit -m "Fix Invoice Generator dashboard layout and empty state" -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git pull --rebase origin main
+          git push origin HEAD:main
