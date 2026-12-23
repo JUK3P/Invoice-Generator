@@ -1648,3 +1648,31 @@ body::before {
         -webkit-print-color-adjust: exact;
     }
 }
+
+/* ==========================================
+   COPY EMAIL TEMPLATE BUTTON
+========================================== */
+
+.preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#copy-email-template.copied {
+    border-color: var(--border-strong);
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--white);
+}
+
+@media (max-width: 700px) {
+    .preview-actions {
+        width: 100%;
+    }
+
+    .preview-actions .primary-button,
+    .preview-actions .secondary-button {
+        width: 100%;
+    }
+}

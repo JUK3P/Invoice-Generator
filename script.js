@@ -521,6 +521,117 @@ copyImageButton.addEventListener("click", async () => {
 });
 
 // ==========================================
+// COPY EMAIL TEMPLATE
+// ==========================================
+
+const copyEmailTemplateButton = document.getElementById("copy-email-template");
+
+const EMAIL_TEMPLATE = `To: [Customer Email]
+Subject: Your website quote from Everglade Web Studio
+
+Hi [Customer Name],
+
+Thanks for telling me about [Business Name]. Here is the quote for your new website.
+
+Package: [Package Name] — $[Package Price]
+Add-ons: [Add-ons] — $[Add-ons Total]
+Estimated total: $[Estimated Total]
+
+What is included:
+[Included items from the package]
+
+Timeline: Most websites take 1 to 5 weeks from the day you send your text and photos. Planned timeline for this project: [Timeline].
+
+Payment: You pay by check, in full, once we agree on the project. I send an invoice by email with the exact amount. If you are not happy with the website, you can use a revision round or ask for a full refund. You own the design and code after the final payment, and I hand over all files when the site goes live.
+
+Not included: Hosting, a domain name, and third-party services cost extra. A domain name usually costs about $10–$15 a year.
+
+Next step: Reply to this email and confirm the quote. Then I will send the invoice and a short list of what I need from you to start.
+
+Questions? Just reply to this email.
+
+Julian Kepner
+Founder, Everglade Web Studio
+julian.kepner@icloud.com
+https://juk3p.github.io/evergladewebstudio.io`;
+
+let copyEmailResetTimer = null;
+
+async function copyTextToClipboard(text) {
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+            return true;
+
+        } catch (error) {
+
+            // Fall through to the older copy method below.
+
+        }
+
+    }
+
+    try {
+
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "-9999px";
+        area.style.opacity = "0";
+
+        document.body.appendChild(area);
+        area.select();
+
+        const copied = document.execCommand("copy");
+
+        document.body.removeChild(area);
+
+        return copied;
+
+    } catch (error) {
+
+        return false;
+
+    }
+
+}
+
+if (copyEmailTemplateButton) {
+
+    copyEmailTemplateButton.addEventListener("click", async () => {
+
+        const copied = await copyTextToClipboard(EMAIL_TEMPLATE.replace(/\r\n/g, "\n"));
+
+        if (copied) {
+
+            copyEmailTemplateButton.textContent = "Copied!";
+            copyEmailTemplateButton.classList.add("copied");
+
+        } else {
+
+            copyEmailTemplateButton.textContent = "Copy failed";
+            alert("Your browser could not copy the email template. Please try again.");
+
+        }
+
+        clearTimeout(copyEmailResetTimer);
+
+        copyEmailResetTimer = setTimeout(() => {
+
+            copyEmailTemplateButton.textContent = "Copy Email Template";
+            copyEmailTemplateButton.classList.remove("copied");
+
+        }, 2000);
+
+    });
+
+}
+
+// ==========================================
 // AUTOMATIC INVOICE NUMBERS
 // ==========================================
 

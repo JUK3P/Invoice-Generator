@@ -10,9 +10,9 @@
     <link rel="icon" type="image/png" href="https://juk3p.github.io/evergladewebstudio.io/favicon.png">
     <link rel="apple-touch-icon" href="https://juk3p.github.io/evergladewebstudio.io/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-<script src="script.js" defer></script>
+<script src="script.js?v=2" defer></script>
 </head>
 <body>
 
@@ -204,9 +204,14 @@
             <section class="preview-section">
              <div class="preview-toolbar">
     <div class="preview-label">LIVE INVOICE PREVIEW</div>
-    <button type="button" class="primary-button" id="copy-image-button">
-        Copy Invoice Image
-    </button>
+    <div class="preview-actions">
+        <button type="button" class="secondary-button" id="copy-email-template">
+            Copy Email Template
+        </button>
+        <button type="button" class="primary-button" id="copy-image-button">
+            Copy Invoice Image
+        </button>
+    </div>
 </div>
 
                 <div class="invoice" id="invoice-preview">
