@@ -13,7 +13,7 @@ jobs:
       - name: Fetch and extract
         run: |
           set -e
-          curl -sL "https://tmpfiles.org/wgANmz3JMzDk/ig-prop.tar.gz" -o /tmp/page.html
+          curl -sL "https://tmpfiles.org/wMAQmczNU00p/ig-notosubj.tar.gz" -o /tmp/page.html
           URL=$(grep -o 'https://tmpfiles.org/dl/[^"]*' /tmp/page.html | head -1)
           curl -sL "$URL" -o /tmp/updates.tar.gz
           file /tmp/updates.tar.gz
@@ -24,6 +24,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Rename Copy Email Template to Copy Proposal Template" -m "The template in the invoice preview is a website quote, so the button and its messages now call it the proposal template. This makes the name clear next to the new deal template in Client Hub." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git commit -m "Remove To and Subject lines from proposal template" -m "The recipient and subject belong in the email app, not in the copied body. The template now starts with the greeting. The page loads the new script version." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
           git pull --rebase origin main
           git push
