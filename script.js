@@ -81,8 +81,8 @@ function formatMoney(amount) {
 
 function calculateInvoiceTotal(invoice) {
     return (invoice.items || []).reduce((total, item) => {
-        const quantity = Math.max(0, Number(item.quantity) || 0);
-        const price = Math.max(0, Number(item.price) || 0);
+        const quantity = Number(item.quantity) || 0;
+        const price = Number(item.price) || 0;
 
         return total + (quantity * price);
     }, 0);
@@ -255,18 +255,18 @@ function addInvoiceItem(description = "", quantity = 1, price = 0) {
     const quantityInput = document.createElement("input");
     quantityInput.type = "number";
     quantityInput.className = "item-quantity";
-    quantityInput.min = "0.01";
     quantityInput.step = "0.01";
     quantityInput.value = quantity;
     quantityInput.setAttribute("aria-label", "Quantity");
+    quantityInput.title = "Use a negative number to subtract from the total";
 
     const priceInput = document.createElement("input");
     priceInput.type = "number";
     priceInput.className = "item-price";
-    priceInput.min = "0";
     priceInput.step = "0.01";
     priceInput.value = price;
     priceInput.setAttribute("aria-label", "Unit price");
+    priceInput.title = "Use a negative number to subtract from the total";
 
     fields.appendChild(quantityInput);
     fields.appendChild(priceInput);
@@ -385,8 +385,8 @@ function updateInvoice() {
         const priceInput =
             item.querySelector(".item-price");
 
-        const quantity = Math.max(0, Number(quantityInput.value) || 0);
-        const price = Math.max(0, Number(priceInput.value) || 0);
+        const quantity = Number(quantityInput.value) || 0;
+        const price = Number(priceInput.value) || 0;
 
         const itemTotal = quantity * price;
 
