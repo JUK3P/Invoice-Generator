@@ -1676,3 +1676,17 @@ body::before {
         width: 100%;
     }
 }
+
+
+/* IMPORT STATUS */
+
+.import-status {
+    margin-top: 10px;
+    color: var(--gray);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.import-status:empty {
+    display: none;
+}

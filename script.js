@@ -1094,4 +1094,165 @@ function applyInvoicePrefill() {
 
 applyInvoicePrefill();
 
+// ==========================================
+// IMPORT FROM CLIENT HUB
+// ==========================================
+
+const CLIENT_HUB_HANDOFF_KEY = "ews-clientHub-handoff";
+
+function readClientHubHandoff() {
+    let raw = null;
+    try {
+        raw = JSON.parse(localStorage.getItem(CLIENT_HUB_HANDOFF_KEY) || "null");
+    } catch (error) {
+        raw = null;
+    }
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.invoices)) {
+        return null;
+    }
+    return raw;
+}
+
+function normalizeIsoDate(value) {
+    const text = String(value || "");
+    if (text.length !== 10 || text[4] !== "-" || text[7] !== "-") return "";
+    const parsed = new Date(text + "T00:00:00");
+    return isNaN(parsed.getTime()) ? "" : text;
+}
+
+function importFromClientHub() {
+
+    const statusLine = document.getElementById("import-status");
+
+    const handoff = readClientHubHandoff();
+
+    if (!handoff) {
+        if (statusLine) {
+            statusLine.textContent = "No Client Hub data found on this browser. Open Client Hub, sign in, then try again.";
+        }
+        return;
+    }
+
+    if (handoff.invoices.length === 0) {
+        if (statusLine) {
+            statusLine.textContent = "Client Hub has no invoices yet.";
+        }
+        return;
+    }
+
+    const clients = Array.isArray(handoff.clients) ? handoff.clients : [];
+    let created = 0;
+    let updated = 0;
+    let skipped = 0;
+
+    handoff.invoices.forEach((inv) => {
+
+        if (!inv || typeof inv !== "object") {
+            skipped++;
+            return;
+        }
+
+        const number = String(inv.number || "").trim();
+        if (!number) {
+            skipped++;
+            return;
+        }
+
+        const client = clients.find((c) => c && c.id && c.id === inv.clientId) || null;
+        const clientNameValue = client ? String(client.name || "") : "";
+        const clientEmailValue = client ? String(client.email || "") : "";
+        const clientBusinessValue = client ? String(client.company || "") : "";
+
+        const total = Math.max(0, Number(inv.amount) || 0);
+        const status = String(inv.status || "").trim().toLowerCase() === "paid" ? "Paid" : "Pending";
+        const date = normalizeIsoDate(inv.issued) || getToday();
+        const due = normalizeIsoDate(inv.dueDate);
+        const notes = String(inv.notes || "");
+
+        let existing = savedInvoices.find((saved) => saved.id === inv.id);
+        if (!existing) {
+            existing = savedInvoices.find(
+                (saved) => (saved.number || "").trim().toLowerCase() === number.toLowerCase()
+            );
+        }
+
+        if (existing) {
+
+            existing.number = number;
+            existing.date = date;
+            existing.dueDate = due;
+
+            if (clientNameValue) existing.clientName = clientNameValue;
+            if (clientEmailValue) existing.clientEmail = clientEmailValue;
+            if (clientBusinessValue) existing.clientBusiness = clientBusinessValue;
+
+            existing.status = status;
+            existing.paidDate = status === "Paid" ? (existing.paidDate || getToday()) : null;
+
+            const existingTotal = calculateInvoiceTotal(existing);
+
+            if (Math.abs(existingTotal - total) > 0.005) {
+                existing.items = [{
+                    description: notes.trim() || existing.projectName || "Website project",
+                    quantity: 1,
+                    price: total
+                }];
+            }
+
+            if (!existing.notes && notes) {
+                existing.notes = notes;
+            }
+
+            updated++;
+
+        } else {
+
+            const id = (typeof inv.id === "string" && inv.id && inv.id.length <= 100 && inv.id.indexOf("/") === -1)
+                ? inv.id
+                : crypto.randomUUID();
+
+            savedInvoices.push({
+                id: id,
+                number: number,
+                date: date,
+                dueDate: due,
+                clientName: clientNameValue,
+                clientEmail: clientEmailValue,
+                clientBusiness: clientBusinessValue,
+                projectName: "",
+                paymentMethod: "Check",
+                status: status,
+                paidDate: status === "Paid" ? getToday() : null,
+                notes: notes,
+                items: [{
+                    description: notes.trim() || "Website project",
+                    quantity: 1,
+                    price: total
+                }]
+            });
+
+            created++;
+
+        }
+
+    });
+
+    localStorage.setItem("ews-invoices", JSON.stringify(savedInvoices));
+
+    renderSavedInvoices();
+
+    if (statusLine) {
+        statusLine.textContent = "Imported from Client Hub: " + created + " new, " + updated + " updated" +
+            (skipped ? ", " + skipped + " skipped" : "") + ".";
+    }
+
+}
+
+const importClientHubButton = document.getElementById("import-clienthub");
+
+if (importClientHubButton) {
+    importClientHubButton.addEventListener("click", importFromClientHub);
+}
+
+
 console.log("Everglade Web Studio Invoice Generator loaded!");
