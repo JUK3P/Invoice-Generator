@@ -526,10 +526,7 @@ copyImageButton.addEventListener("click", async () => {
 
 const copyEmailTemplateButton = document.getElementById("copy-email-template");
 
-const EMAIL_TEMPLATE = `To: [Customer Email]
-Subject: Your website quote from Everglade Web Studio
-
-Hi [Customer Name],
+const EMAIL_TEMPLATE = `Hi [Customer Name],
 
 Thanks for telling me about [Business Name]. Here is the quote for your new website.
 
