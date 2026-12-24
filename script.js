@@ -614,7 +614,7 @@ if (copyEmailTemplateButton) {
         } else {
 
             copyEmailTemplateButton.textContent = "Copy failed";
-            alert("Your browser could not copy the email template. Please try again.");
+            alert("Your browser could not copy the proposal template. Please try again.");
 
         }
 
@@ -622,7 +622,7 @@ if (copyEmailTemplateButton) {
 
         copyEmailResetTimer = setTimeout(() => {
 
-            copyEmailTemplateButton.textContent = "Copy Email Template";
+            copyEmailTemplateButton.textContent = "Copy Proposal Template";
             copyEmailTemplateButton.classList.remove("copied");
 
         }, 2000);
