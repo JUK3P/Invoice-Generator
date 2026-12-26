@@ -10,30 +10,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Update package prices
+      - name: Set value package prices
         run: |
           python3 - <<'EOF'
           from pathlib import Path
 
-          def rep(s, old, new):
+          def load(p):
+              return open(p, encoding='utf-8', newline='').read()
+
+          def save(p, s):
+              open(p, 'w', encoding='utf-8', newline='').write(s)
+
+          def rep(s, old, new, n=None):
               c = s.count(old)
-              assert c == 1, (old, c)
+              assert c >= 1, (old, c)
+              if n is not None:
+                  assert c == n, (old, c, n)
               return s.replace(old, new)
 
-          p = Path('script.js')
-          s = open(p, encoding='utf-8', newline='').read()
-          old_item = 'addInvoiceItem("Website Development Package", 1, 199);'
-          assert s.count(old_item) == 2, s.count(old_item)
-          s = s.replace(old_item, 'addInvoiceItem("Website Development Package", 1, 799);')
-          s = rep(s,
-                  '        Starter: 99,\r\n        Professional: 199,\r\n        Premium: 349',
-                  '        Starter: 799,\r\n        Professional: 1299,\r\n        Premium: 2499')
-          open(p, 'w', encoding='utf-8', newline='').write(s)
-
-          p = Path('index.html')
-          t = open(p, encoding='utf-8', newline='').read()
-          t = rep(t, 'script.js?v=6', 'script.js?v=7')
-          open(p, 'w', encoding='utf-8', newline='').write(t)
+          p = 'script.js'
+          t = load(p)
+          t = rep(t, 'addInvoiceItem("Website Development Package", 1, 799);', 'addInvoiceItem("Website Development Package", 1, 599);', 2)
+          t = rep(t, '        Starter: 799,\r\n        Professional: 1299,\r\n        Premium: 2499',
+                     '        Starter: 599,\r\n        Professional: 999,\r\n        Premium: 1799', 1)
+          save(p, t)
+          p = 'index.html'
+          save(p, rep(load(p), 'script.js?v=7', 'script.js?v=8', 1))
           print('prices updated')
           EOF
       - name: Commit and push
@@ -42,6 +44,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Update package prices to match the website" -m "Starter is now 799, Professional 1,299, and Premium 2,499. The default invoice item is 799, and the page loads the new script version." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git commit -m "Set value package prices" -m "Starter is now 599, Professional 999, and Premium 1,799. The default invoice item is 599, and the page loads the new script version." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
           git pull --rebase origin main
           git push
