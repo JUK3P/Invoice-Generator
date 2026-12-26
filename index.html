@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="style.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-<script src="script.js?v=8" defer></script>
+<script src="script.js?v=9" defer></script>
 </head>
 <body>
 
@@ -182,6 +182,14 @@
                     </select>
                 </div>
 
+                <div class="field">
+                    <label>Payment Schedule</label>
+                    <select id="payment-schedule">
+                        <option value="full">Pay in full</option>
+                        <option value="split">50% deposit, 50% at launch</option>
+                    </select>
+                </div>
+
                 <hr>
 
                 <div class="items-heading">
@@ -282,6 +290,8 @@
                     <div class="payment-info">
                         <h3>PAYMENT INFORMATION</h3>
                         <p>Payment Method: <strong id="preview-payment">Check</strong></p>
+                        <p>Payment Schedule: <strong id="preview-schedule">Pay in full</strong></p>
+                        <p id="preview-split-row" hidden>Deposit now (50%): <strong id="preview-deposit">$0.00</strong> &middot; Final payment at launch (50%): <strong id="preview-final">$0.00</strong></p>
                         <p>Please contact Everglade Web Studio for payment instructions.</p>
                     </div>
 

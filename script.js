@@ -14,6 +14,7 @@ const clientBusiness = document.getElementById("client-business");
 
 const projectName = document.getElementById("project-name");
 const paymentMethod = document.getElementById("payment-method");
+const paymentSchedule = document.getElementById("payment-schedule");
 const invoiceNotes = document.getElementById("invoice-notes");
 
 const itemsEditor = document.getElementById("items-editor");
@@ -313,6 +314,7 @@ function collectInvoiceData() {
         clientBusiness: clientBusiness.value,
         projectName: projectName.value,
         paymentMethod: paymentMethod.value,
+        paymentSchedule: paymentSchedule.value,
         status: existingInvoice?.status || "Pending",
         paidDate: existingInvoice?.paidDate || null,
         notes: invoiceNotes.value,
@@ -417,7 +419,24 @@ function updateInvoice() {
 
     document.getElementById("preview-total").textContent =
         formatMoney(grandTotal);
+
+    const splitMode = paymentSchedule.value === "split";
+
+    document.getElementById("preview-schedule").textContent =
+        splitMode ? "50% deposit now, 50% at launch" : "Pay in full";
+
+    const splitRow = document.getElementById("preview-split-row");
+    if (splitRow) {
+        splitRow.hidden = !splitMode;
+        if (splitMode) {
+            const half = grandTotal / 2;
+            document.getElementById("preview-deposit").textContent = formatMoney(half);
+            document.getElementById("preview-final").textContent = formatMoney(grandTotal - half);
+        }
+    }
 }
+
+paymentSchedule.addEventListener("change", updateInvoice);
 
 // ==========================================
 // ADD ITEM BUTTON
@@ -539,7 +558,7 @@ What is included:
 
 Timeline: Most websites take 1 to 5 weeks from the day you send your text and photos. Planned timeline for this project: [Timeline].
 
-Payment: You pay by check, in full, once we agree on the project. I send an invoice by email with the exact amount. If you are not happy with the website, you can use a revision round or ask for a full refund. You own the design and code after the final payment, and I hand over all files when the site goes live.
+Payment: You pay by check in two parts: 50% when you accept the invoice, and 50% when the website is ready to launch. I send an invoice by email with the exact amount. If you are not happy with the website, you can use a revision round or ask for a full refund. You own the design and code after the final payment, and I hand over all files when the site goes live.
 
 Not included: Hosting, a domain name, and third-party services cost extra. A domain name usually costs about $10–$15 a year.
 
@@ -666,6 +685,7 @@ function startNewInvoice() {
 
     projectName.value = "";
     paymentMethod.value = "Check";
+    paymentSchedule.value = "full";
     invoiceNotes.value = "";
 
     itemsEditor.innerHTML = "";
@@ -891,6 +911,7 @@ function loadInvoice(id) {
 
     projectName.value = invoice.projectName || "";
     paymentMethod.value = invoice.paymentMethod || "Check";
+    paymentSchedule.value = invoice.paymentSchedule === "split" ? "split" : "full";
     invoiceNotes.value = invoice.notes || "";
 
     itemsEditor.innerHTML = "";
@@ -1218,6 +1239,7 @@ function importFromClientHub() {
                 clientBusiness: clientBusinessValue,
                 projectName: "",
                 paymentMethod: "Check",
+                paymentSchedule: "full",
                 status: status,
                 paidDate: status === "Paid" ? getToday() : null,
                 notes: notes,
