@@ -1,4 +1,4 @@
-name: apply-updates
+name: Apply updates
 on:
   push:
     paths:
@@ -10,40 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set value package prices
+        with:
+          ref: main
+      - name: Apply file edits
         run: |
-          python3 - <<'EOF'
-          from pathlib import Path
-
-          def load(p):
-              return open(p, encoding='utf-8', newline='').read()
-
-          def save(p, s):
-              open(p, 'w', encoding='utf-8', newline='').write(s)
-
-          def rep(s, old, new, n=None):
-              c = s.count(old)
-              assert c >= 1, (old, c)
-              if n is not None:
-                  assert c == n, (old, c, n)
-              return s.replace(old, new)
-
-          p = 'script.js'
-          t = load(p)
-          t = rep(t, 'addInvoiceItem("Website Development Package", 1, 799);', 'addInvoiceItem("Website Development Package", 1, 599);', 2)
-          t = rep(t, '        Starter: 799,\r\n        Professional: 1299,\r\n        Premium: 2499',
-                     '        Starter: 599,\r\n        Professional: 999,\r\n        Premium: 1799', 1)
-          save(p, t)
-          p = 'index.html'
-          save(p, rep(load(p), 'script.js?v=7', 'script.js?v=8', 1))
-          print('prices updated')
-          EOF
+          curl -fsSL https://raw.githubusercontent.com/JUK3P/Everglade-Marketing/main/patches/patch_ig.py -o /tmp/patch.py
+          python3 /tmp/patch.py
       - name: Commit and push
         run: |
           set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "JUK3P"
+          git config user.email "julian.kepner@icloud.com"
           git add -A
-          git commit -m "Set value package prices" -m "Starter is now 599, Professional 999, and Premium 1,799. The default invoice item is 599, and the page loads the new script version." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Add payment schedule with 50/50 split preview" -m "New payment schedule field shows deposit and final payment at launch, and email template uses 50/50 payment terms." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
           git pull --rebase origin main
           git push
