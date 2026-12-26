@@ -670,7 +670,7 @@ function startNewInvoice() {
 
     itemsEditor.innerHTML = "";
 
-    addInvoiceItem("Website Development Package", 1, 199);
+    addInvoiceItem("Website Development Package", 1, 799);
 
     updateInvoice();
 }
@@ -1048,9 +1048,9 @@ function applyInvoicePrefill() {
     if (!client && !email && !project && !packageName) return;
 
     const packagePrices = {
-        Starter: 99,
-        Professional: 199,
-        Premium: 349
+        Starter: 799,
+        Professional: 1299,
+        Premium: 2499
     };
 
     editingInvoiceId = null;
@@ -1070,7 +1070,7 @@ function applyInvoicePrefill() {
             : 0;
         addInvoiceItem(packageName + " website package", 1, price);
     } else {
-        addInvoiceItem("Website Development Package", 1, 199);
+        addInvoiceItem("Website Development Package", 1, 799);
     }
 
     const note = document.getElementById("prefill-note");
