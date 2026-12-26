@@ -10,20 +10,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and extract
+      - name: Update package prices
         run: |
-          set -e
-          curl -sL "https://tmpfiles.org/wMAQmczNU00p/ig-notosubj.tar.gz" -o /tmp/page.html
-          URL=$(grep -o 'https://tmpfiles.org/dl/[^"]*' /tmp/page.html | head -1)
-          curl -sL "$URL" -o /tmp/updates.tar.gz
-          file /tmp/updates.tar.gz
-          tar -xzf /tmp/updates.tar.gz -C .
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          def rep(s, old, new):
+              c = s.count(old)
+              assert c == 1, (old, c)
+              return s.replace(old, new)
+
+          p = Path('script.js')
+          s = open(p, encoding='utf-8', newline='').read()
+          old_item = 'addInvoiceItem("Website Development Package", 1, 199);'
+          assert s.count(old_item) == 2, s.count(old_item)
+          s = s.replace(old_item, 'addInvoiceItem("Website Development Package", 1, 799);')
+          s = rep(s,
+                  '        Starter: 99,\r\n        Professional: 199,\r\n        Premium: 349',
+                  '        Starter: 799,\r\n        Professional: 1299,\r\n        Premium: 2499')
+          open(p, 'w', encoding='utf-8', newline='').write(s)
+
+          p = Path('index.html')
+          t = open(p, encoding='utf-8', newline='').read()
+          t = rep(t, 'script.js?v=6', 'script.js?v=7')
+          open(p, 'w', encoding='utf-8', newline='').write(t)
+          print('prices updated')
+          EOF
       - name: Commit and push
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Remove To and Subject lines from proposal template" -m "The recipient and subject belong in the email app, not in the copied body. The template now starts with the greeting. The page loads the new script version." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git commit -m "Update package prices to match the website" -m "Starter is now 799, Professional 1,299, and Premium 2,499. The default invoice item is 799, and the page loads the new script version." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
           git pull --rebase origin main
           git push
