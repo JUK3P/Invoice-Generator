@@ -1,0 +1,558 @@
+/* =====================================
+   EVERGLADE WEB STUDIO — LIGHT THEME
+   Matches the studio site and Control Center:
+   paper, ink, forest green, lime, Fraunces + Manrope.
+===================================== */
+
+:root {
+    --paper: #F6F3EC;
+    --paper-2: #EFEAE0;
+    --card: #FBF8F2;
+    --card-strong: #FFFDF9;
+    --ink: #10241B;
+    --ink-2: #1C382B;
+    --muted: #56665C;
+    --muted-2: #75847B;
+    --line: rgba(16, 36, 27, 0.14);
+    --line-soft: rgba(16, 36, 27, 0.09);
+    --green: #0E8A62;
+    --green-deep: #0A6B4C;
+    --green-soft: rgba(14, 138, 98, 0.1);
+    --lime: #C2F28A;
+    --lime-soft: #E4F2EA;
+    --danger: #B42318;
+    --danger-deep: #8F1B12;
+    --danger-soft: #FDECEA;
+    --amber: #8A5515;
+    --amber-soft: #FBF0DC;
+    --shadow: 0 26px 54px -38px rgba(8, 28, 18, 0.38);
+    --shadow-soft: 0 16px 34px -28px rgba(8, 28, 18, 0.3);
+
+    /* Legacy names used by the base stylesheet */
+    --background: var(--paper);
+    --surface: var(--card);
+    --surface-light: var(--card-strong);
+    --white: var(--ink);
+    --gray: var(--muted);
+    --border: var(--line);
+    --border-strong: rgba(14, 138, 98, 0.45);
+    --green-light: var(--green-deep);
+    --green-dark: var(--green-deep);
+
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "Manrope", Arial, Helvetica, sans-serif;
+}
+
+body {
+    color: var(--ink);
+    font-family: var(--font-body);
+    background-color: var(--paper);
+    background-image:
+        radial-gradient(58% 52% at 100% 0%, rgba(14, 138, 98, 0.1), transparent 62%),
+        radial-gradient(46% 55% at 0% 100%, rgba(196, 171, 130, 0.22), transparent 68%);
+    background-attachment: fixed;
+}
+
+body::before {
+    background-image:
+        linear-gradient(rgba(16, 36, 27, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 36, 27, 0.045) 1px, transparent 1px);
+    background-size: 74px 74px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 55% at 50% 0%, #000 30%, transparent 84%);
+    mask-image: radial-gradient(ellipse 85% 55% at 50% 0%, #000 30%, transparent 84%);
+}
+
+::selection {
+    background: var(--lime);
+    color: var(--ink);
+}
+
+/* HEADER */
+
+.topbar {
+    border-bottom-color: var(--line);
+}
+
+.brand::before {
+    background-image: url("https://juk3p.github.io/evergladewebstudio.io/logo-ink.webp");
+}
+
+.back-link {
+    padding: 9px 14px;
+    color: var(--ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    border: 1px solid rgba(16, 36, 27, 0.22);
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: none;
+}
+
+.back-link span[aria-hidden="true"] {
+    width: 20px;
+    height: 20px;
+    color: #FFFFFF;
+    font-size: 12px;
+    background: var(--green);
+    box-shadow: none;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+    color: var(--ink);
+    border-color: var(--ink);
+    background: rgba(16, 36, 27, 0.05);
+    box-shadow: none;
+    transform: none;
+}
+
+.back-link:hover span[aria-hidden="true"],
+.back-link:focus-visible span[aria-hidden="true"] {
+    box-shadow: none;
+}
+
+.tool-label {
+    color: var(--muted);
+    border-color: var(--line);
+    background:
+        radial-gradient(circle, var(--green) 0 3.5px, transparent 4px) 15px center / 8px 8px no-repeat,
+        var(--card);
+    box-shadow: none;
+}
+
+/* HEADINGS */
+
+.eyebrow,
+.section-label,
+.preview-label {
+    color: var(--green-deep);
+}
+
+.eyebrow::before,
+.section-label::before,
+.preview-label::before {
+    background: currentColor;
+}
+
+.page-heading h1,
+.saved-invoices h2,
+.revenue-heading h2,
+.editor h2,
+.editor h3,
+.popup-box h2,
+.success-popup h3 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.page-heading h1 {
+    letter-spacing: -0.03em;
+}
+
+.page-heading p:last-child,
+.revenue-heading > span,
+.revenue-chart p,
+.revenue-amount,
+.revenue-month,
+.import-status {
+    color: var(--muted);
+}
+
+.section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-label::before,
+.preview-label::before {
+    width: 22px;
+    height: 1px;
+}
+
+/* BUTTONS */
+
+.primary-button {
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    background: var(--green);
+    color: #FFFFFF;
+    box-shadow: 0 12px 24px -14px rgba(14, 138, 98, 0.8);
+}
+
+.primary-button:hover,
+.primary-button:focus-visible {
+    background: var(--green-deep);
+    border-color: var(--green-deep);
+    color: #FFFFFF;
+    box-shadow: 0 14px 28px -14px rgba(10, 107, 76, 0.75);
+    filter: none;
+}
+
+.secondary-button {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card-strong);
+    color: var(--ink);
+}
+
+.secondary-button:hover,
+.secondary-button:focus-visible {
+    border-color: var(--green);
+    background: var(--lime-soft);
+    color: var(--green-deep);
+}
+
+.delete-button {
+    border: 1px solid rgba(180, 35, 24, 0.25);
+    border-radius: 8px;
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.delete-button:hover,
+.delete-button:focus-visible {
+    border-color: rgba(180, 35, 24, 0.45);
+    background: #FBE1DE;
+    color: var(--danger-deep);
+}
+
+#new-invoice,
+.saved-invoice-card .secondary-button {
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    background: var(--green);
+    color: #FFFFFF;
+    box-shadow: none;
+    filter: none;
+}
+
+#new-invoice:hover,
+#new-invoice:focus-visible,
+.saved-invoice-card .secondary-button:hover,
+.saved-invoice-card .secondary-button:focus-visible {
+    border-color: var(--green-deep);
+    background: var(--green-deep);
+    color: #FFFFFF;
+    box-shadow: 0 12px 24px -14px rgba(10, 107, 76, 0.75);
+    filter: none;
+}
+
+/* SAVED INVOICES DASHBOARD */
+
+.saved-invoices,
+.editor {
+    background: var(--card);
+    border-color: var(--line);
+    box-shadow: var(--shadow);
+}
+
+.stat-card {
+    background: var(--card-strong);
+    border-color: var(--line);
+}
+
+.stat-card:hover {
+    border-color: rgba(14, 138, 98, 0.4);
+    box-shadow: var(--shadow-soft);
+}
+
+.stat-card p {
+    color: var(--muted);
+}
+
+.stat-card h3 {
+    color: var(--green-deep);
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+.revenue-overview {
+    background: var(--paper-2);
+    border-color: var(--line);
+}
+
+.revenue-bar-track {
+    background: rgba(16, 36, 27, 0.05);
+    border-color: var(--line-soft);
+}
+
+.revenue-bar {
+    background: var(--green);
+    box-shadow: none;
+}
+
+/* FILTERS AND FORM FIELDS */
+
+.invoice-filters input,
+.invoice-filters select,
+.status-select,
+.field input,
+.field select,
+.field textarea,
+.item-editor input {
+    background: var(--card-strong);
+    color: var(--ink);
+    border-color: var(--line);
+    color-scheme: light;
+}
+
+.invoice-filters input::placeholder,
+.field input::placeholder,
+.field textarea::placeholder {
+    color: var(--muted-2);
+}
+
+.invoice-filters input:focus,
+.invoice-filters select:focus,
+.status-select:hover,
+.status-select:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.item-editor input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(14, 138, 98, 0.14);
+}
+
+.invoice-filters select option,
+.status-select option,
+.field select option {
+    background: var(--card-strong);
+    color: var(--ink);
+}
+
+.field label,
+.items-heading label {
+    color: var(--muted);
+}
+
+.editor hr {
+    border-top-color: var(--line);
+}
+
+/* SAVED INVOICE CARDS */
+
+#saved-invoices-list > p,
+#saved-invoices-list:not(:has(.saved-invoice-card)) {
+    color: var(--muted);
+    background: var(--paper-2);
+    border-color: var(--line);
+}
+
+.saved-invoice-card {
+    background: var(--card-strong);
+    border-color: var(--line);
+}
+
+.saved-invoice-card:hover {
+    border-color: rgba(14, 138, 98, 0.4);
+    box-shadow: var(--shadow-soft);
+}
+
+.saved-invoice-card h3 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.saved-invoice-card p {
+    color: var(--muted);
+}
+
+.invoice-status.pending {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: rgba(138, 85, 21, 0.28);
+}
+
+.invoice-status.paid {
+    background: var(--lime-soft);
+    color: var(--green-deep);
+    border-color: rgba(14, 138, 98, 0.28);
+}
+
+.invoice-status.overdue {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: rgba(180, 35, 24, 0.25);
+}
+
+/* EDITOR ITEMS */
+
+.item-editor {
+    background: var(--paper-2);
+    border-color: var(--line);
+}
+
+.item-editor:focus-within {
+    border-color: rgba(14, 138, 98, 0.4);
+}
+
+.remove-item {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: rgba(180, 35, 24, 0.25);
+}
+
+.remove-item:hover,
+.remove-item:focus-visible {
+    border-color: rgba(180, 35, 24, 0.45);
+    background: #FBE1DE;
+    color: var(--danger-deep);
+}
+
+.prefill-note {
+    border-color: rgba(14, 138, 98, 0.3);
+    background: var(--lime-soft);
+    color: var(--green-deep);
+}
+
+#copy-email-template.copied {
+    border-color: var(--green);
+    background: var(--lime-soft);
+    color: var(--green-deep);
+}
+
+/* PRINTABLE INVOICE DOCUMENT */
+
+.invoice {
+    color: #17221B;
+    box-shadow: var(--shadow), 0 0 0 1px var(--line);
+}
+
+.invoice-header {
+    border-bottom-color: var(--green);
+}
+
+.invoice-brand p,
+.invoice-title p,
+.payment-info h3,
+.invoice-footer span,
+.grand-total strong {
+    color: var(--green-deep);
+}
+
+.invoice-meta span,
+.bill-to span,
+.project-info span,
+.invoice-notes span {
+    color: var(--muted-2);
+}
+
+.bill-to p,
+.invoice-notes p {
+    color: var(--muted);
+}
+
+.project-info,
+.payment-info {
+    background: var(--lime-soft);
+}
+
+.invoice-table th {
+    background: var(--ink);
+    color: #FFFFFF;
+}
+
+.invoice-table td {
+    border-bottom-color: var(--line-soft);
+}
+
+.grand-total {
+    border-top-color: var(--green);
+}
+
+.invoice-footer {
+    border-top-color: var(--line);
+    color: var(--muted-2);
+}
+
+/* DELETE POPUP AND SUCCESS NOTIFICATION */
+
+.popup-overlay {
+    background: rgba(16, 36, 27, 0.42);
+}
+
+.popup-box {
+    background: var(--card-strong);
+    border-color: var(--line);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+}
+
+.popup-box h2 {
+    color: var(--ink);
+}
+
+.popup-box p {
+    color: var(--muted);
+}
+
+.popup-icon {
+    background: var(--danger-soft);
+    border-color: rgba(180, 35, 24, 0.25);
+    color: var(--danger);
+}
+
+.popup-buttons .secondary-button {
+    border-color: var(--line);
+    background: var(--card);
+    color: var(--ink);
+}
+
+.popup-buttons .secondary-button:hover,
+.popup-buttons .secondary-button:focus-visible {
+    border-color: var(--green);
+    background: var(--lime-soft);
+    color: var(--green-deep);
+}
+
+.popup-buttons .delete-button {
+    background: var(--danger);
+    color: #FFFFFF;
+    box-shadow: none;
+}
+
+.popup-buttons .delete-button:hover,
+.popup-buttons .delete-button:focus-visible {
+    background: var(--danger-deep);
+    color: #FFFFFF;
+    box-shadow: 0 14px 28px -14px rgba(180, 35, 24, 0.6);
+    filter: none;
+}
+
+.success-popup {
+    background: var(--card-strong);
+    border-color: var(--line);
+    box-shadow: var(--shadow);
+}
+
+.success-icon {
+    background: var(--lime-soft);
+    border-color: rgba(14, 138, 98, 0.28);
+    color: var(--green-deep);
+}
+
+.success-popup h3 {
+    color: var(--ink);
+}
+
+.success-popup p {
+    color: var(--muted);
+}
+
+@media print {
+    body {
+        background: #FFFFFF !important;
+    }
+
+    .invoice {
+        box-shadow: none;
+    }
+}
