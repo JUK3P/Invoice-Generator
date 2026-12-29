@@ -558,7 +558,7 @@ What is included:
 
 Timeline: Most websites take 1 to 5 weeks from the day you send your text and photos. Planned timeline for this project: [Timeline].
 
-Payment: You pay by check in two parts: 50% when you accept the invoice, and 50% when the website is ready to launch. I send an invoice by email with the exact amount. If you are not happy with the website, you can use a revision round or ask for a full refund. You own the design and code after the final payment, and I hand over all files when the site goes live.
+Payment: You pay by check only, in two parts: 50% when you accept the invoice, and 50% when the website is ready to launch. I send an invoice by email with the exact amount. If you are not happy with the website, you can use a revision round or ask for a full refund. You own the design and code after the final payment, and I hand over all files when the site goes live.
 
 Not included: Hosting, a domain name, and third-party services cost extra. A domain name usually costs about $10–$15 a year.
 
